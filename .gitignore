@@ -1,0 +1,5 @@
+node_modules/
+/gmail-mcp-local
+*.test
+.env
+.env.*
