@@ -46,6 +46,80 @@ Flags:
 
 A `/healthz` endpoint returns 200 OK with no auth check.
 
+## Run on boot (macOS launchd)
+
+To keep the server always running and have it come back after a reboot,
+install it as a per-user LaunchAgent. This needs no `sudo` — it starts
+when you log in and `KeepAlive` restarts it if it crashes.
+
+Build a stable binary (the source dir is fine; `/gmail-mcp-local` is
+gitignored):
+
+```bash
+go build -o gmail-mcp-local .
+```
+
+The agent is defined in
+`~/Library/LaunchAgents/com.slimslenderslacks.gmail-mcp-local.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.slimslenderslacks.gmail-mcp-local</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/slim/dev/repos_docker/slimslenderslacks/gmail-mcp-local/gmail-mcp-local</string>
+		<string>-addr</string>
+		<string>127.0.0.1:8901</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/Users/slim/dev/repos_docker/slimslenderslacks/gmail-mcp-local</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>/Users/slim/Library/Logs/gmail-mcp-local.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/slim/Library/Logs/gmail-mcp-local.log</string>
+</dict>
+</plist>
+```
+
+Load and start it (idempotent — `bootout` first ignores "not loaded"):
+
+```bash
+PLIST="$HOME/Library/LaunchAgents/com.slimslenderslacks.gmail-mcp-local.plist"
+launchctl bootout  gui/$(id -u) "$PLIST" 2>/dev/null
+launchctl bootstrap gui/$(id -u) "$PLIST"
+launchctl enable    gui/$(id -u)/com.slimslenderslacks.gmail-mcp-local
+launchctl kickstart -k gui/$(id -u)/com.slimslenderslacks.gmail-mcp-local
+```
+
+Manage it afterward:
+
+```bash
+# status / pid
+launchctl print gui/$(id -u)/com.slimslenderslacks.gmail-mcp-local
+
+# restart (e.g. after a rebuild)
+launchctl kickstart -k gui/$(id -u)/com.slimslenderslacks.gmail-mcp-local
+
+# stop & uninstall
+launchctl bootout gui/$(id -u)/com.slimslenderslacks.gmail-mcp-local
+
+# logs
+tail -f ~/Library/Logs/gmail-mcp-local.log
+```
+
+A LaunchAgent starts at **login**, which on a single-user laptop is
+effectively "always running." If you need it up before any user logs in
+(e.g. headless over SSH), use a root-owned LaunchDaemon in
+`/Library/LaunchDaemons` instead.
+
 ## Sanity check
 
 ```bash
