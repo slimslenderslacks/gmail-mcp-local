@@ -71,12 +71,12 @@ The agent is defined in
 	<string>com.slimslenderslacks.gmail-mcp-local</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Users/slim/dev/repos_docker/slimslenderslacks/gmail-mcp-local/gmail-mcp-local</string>
+		<string>/Users/slim/dev/repos/slimslenderslacks/gmail-mcp-local/gmail-mcp-local</string>
 		<string>-addr</string>
 		<string>127.0.0.1:8901</string>
 	</array>
 	<key>WorkingDirectory</key>
-	<string>/Users/slim/dev/repos_docker/slimslenderslacks/gmail-mcp-local</string>
+	<string>/Users/slim/dev/repos/slimslenderslacks/gmail-mcp-local</string>
 	<key>RunAtLoad</key>
 	<true/>
 	<key>KeepAlive</key>
